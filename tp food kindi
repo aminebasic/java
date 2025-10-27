@@ -1,0 +1,365 @@
+import java.util.Scanner;
+
+// Phase 1 - Classe Article
+class Article {
+    private String id;
+    private String libelle;
+    private int prixCentimes;
+    private int stock;
+    
+    public Article(String id, String libelle, int prixCentimes, int stock) {
+        // Contrôles des valeurs
+        if (id == null || id.isEmpty()) {
+            throw new IllegalArgumentException("L'id ne peut pas être vide");
+        }
+        if (libelle == null || libelle.isEmpty()) {
+            throw new IllegalArgumentException("Le libellé ne peut pas être vide");
+        }
+        if (prixCentimes < 0) {
+            throw new IllegalArgumentException("Le prix ne peut pas être négatif");
+        }
+        if (stock < 0) {
+            throw new IllegalArgumentException("Le stock ne peut pas être négatif");
+        }
+        
+        this.id = id;
+        this.libelle = libelle;
+        this.prixCentimes = prixCentimes;
+        this.stock = stock;
+    }
+    
+    // Getters
+    public String getId() { return id; }
+    public String getLibelle() { return libelle; }
+    public int getPrixCentimes() { return prixCentimes; }
+    public int getStock() { return stock; }
+    
+    // Setter pour stock
+    public void setStock(int stock) {
+        if (stock < 0) {
+            throw new IllegalArgumentException("Le stock ne peut pas être négatif");
+        }
+        this.stock = stock;
+    }
+    
+    @Override
+    public String toString() {
+        return id + " | " + libelle + " | " + prixCentimes + " cts | stock=" + stock;
+    }
+}
+
+// Phase 2 - Classe pour une ligne du panier
+class LignePanier {
+    private Article article;
+    private int quantite;
+    
+    public LignePanier(Article article, int quantite) {
+        if (article == null) {
+            throw new IllegalArgumentException("L'article ne peut pas être null");
+        }
+        if (quantite <= 0) {
+            throw new IllegalArgumentException("La quantité doit être positive");
+        }
+        this.article = article;
+        this.quantite = quantite;
+    }
+    
+    public Article getArticle() { return article; }
+    public int getQuantite() { return quantite; }
+    public void setQuantite(int quantite) { this.quantite = quantite; }
+    
+    public int getSousTotal() {
+        return article.getPrixCentimes() * quantite;
+    }
+}
+
+// Classe principale pour gérer l'application
+public class KendiFood {
+    // Phase 1 - Catalogue
+    private Article[] catalogue;
+    private int tailleCatalogue;
+    private int capaciteCatalogue;
+    
+    // Phase 2 - Panier
+    private LignePanier[] panier;
+    private int taillePanier;
+    private int capacitePanier;
+    
+    // Phase 3 - Codes de réduction
+    private String[] codesPromo = {"KENDI10", "KENDI20"};
+    private int[] pourcentages = {10, 20};
+    
+    public KendiFood() {
+        // Initialisation du catalogue
+        capaciteCatalogue = 10;
+        catalogue = new Article[capaciteCatalogue];
+        tailleCatalogue = 0;
+        
+        // Initialisation du panier
+        capacitePanier = 5;
+        panier = new LignePanier[capacitePanier];
+        taillePanier = 0;
+        
+        // Ajout de quelques articles de test
+        ajouterArticle(new Article("KIT_BOL1", "Bol végétarien", 5990, 12));
+        ajouterArticle(new Article("TOMATE3", "Tomates x3", 990, 40));
+    }
+    
+    // Phase 1 - Méthodes pour le catalogue
+    public void ajouterArticle(Article article) {
+        if (tailleCatalogue >= capaciteCatalogue) {
+            agrandirCatalogue();
+        }
+        catalogue[tailleCatalogue] = article;
+        tailleCatalogue++;
+    }
+    
+    private void agrandirCatalogue() {
+        capaciteCatalogue += 10;
+        Article[] nouveauCatalogue = new Article[capaciteCatalogue];
+        
+        for (int i = 0; i < tailleCatalogue; i++) {
+            nouveauCatalogue[i] = catalogue[i];
+        }
+        
+        catalogue = nouveauCatalogue;
+    }
+    
+    public void afficherCatalogue() {
+        System.out.println("\n[CATALOGUE]");
+        for (int i = 0; i < tailleCatalogue; i++) {
+            System.out.println("- " + catalogue[i]);
+        }
+    }
+    
+    public int trouverIndexParId(String id) {
+        for (int i = 0; i < tailleCatalogue; i++) {
+            if (catalogue[i].getId().equals(id)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    
+    public Article trouverArticleParId(String id) {
+        int index = trouverIndexParId(id);
+        if (index != -1) {
+            return catalogue[index];
+        }
+        return null;
+    }
+    
+    // Phase 2 - Méthodes pour le panier
+    public void ajouterAuPanier(String id, int quantite) {
+        Article article = trouverArticleParId(id);
+        if (article == null) {
+            System.out.println("Article non trouvé: " + id);
+            return;
+        }
+        
+        if (quantite > article.getStock()) {
+            System.out.println("Stock insuffisant pour " + id + " (disponible: " + article.getStock() + ")");
+            return;
+        }
+        
+        // Vérifier si l'article est déjà dans le panier
+        for (int i = 0; i < taillePanier; i++) {
+            if (panier[i].getArticle().getId().equals(id)) {
+                // Mettre à jour la quantité
+                int nouvelleQuantite = panier[i].getQuantite() + quantite;
+                panier[i].setQuantite(nouvelleQuantite);
+                article.setStock(article.getStock() - quantite);
+                return;
+            }
+        }
+        
+        // Ajouter un nouvel article au panier
+        if (taillePanier >= capacitePanier) {
+            agrandirPanier();
+        }
+        
+        panier[taillePanier] = new LignePanier(article, quantite);
+        taillePanier++;
+        article.setStock(article.getStock() - quantite);
+    }
+    
+    private void agrandirPanier() {
+        capacitePanier += 5;
+        LignePanier[] nouveauPanier = new LignePanier[capacitePanier];
+        
+        for (int i = 0; i < taillePanier; i++) {
+            nouveauPanier[i] = panier[i];
+        }
+        
+        panier = nouveauPanier;
+    }
+    
+    public void supprimerDuPanier(String id) {
+        for (int i = 0; i < taillePanier; i++) {
+            if (panier[i].getArticle().getId().equals(id)) {
+                // Restaurer le stock
+                Article article = panier[i].getArticle();
+                article.setStock(article.getStock() + panier[i].getQuantite());
+                
+                // Décaler les éléments pour combler le trou
+                for (int j = i; j < taillePanier - 1; j++) {
+                    panier[j] = panier[j + 1];
+                }
+                panier[taillePanier - 1] = null;
+                taillePanier--;
+                return;
+            }
+        }
+        System.out.println("Article non trouvé dans le panier: " + id);
+    }
+    
+    public void afficherPanier() {
+        System.out.println("\n[PANIER]");
+        int totalBrut = 0;
+        
+        for (int i = 0; i < taillePanier; i++) {
+            LignePanier ligne = panier[i];
+            int sousTotal = ligne.getSousTotal();
+            System.out.printf("- %s x %d => %d cts%n", 
+                ligne.getArticle().getId(), ligne.getQuantite(), sousTotal);
+            totalBrut += sousTotal;
+        }
+        
+        System.out.println("Total brut : " + totalBrut + " cts");
+    }
+    
+    public int totalBrut() {
+        int total = 0;
+        for (int i = 0; i < taillePanier; i++) {
+            total += panier[i].getSousTotal();
+        }
+        return total;
+    }
+    
+    // Phase 3 - Méthodes pour les codes de réduction
+    public int appliquerCode(String code, int totalBrut) {
+        for (int i = 0; i < codesPromo.length; i++) {
+            if (codesPromo[i].equals(code)) {
+                int reduction = totalBrut * pourcentages[i] / 100;
+                return totalBrut - reduction;
+            }
+        }
+        throw new IllegalArgumentException("Code promo inconnu: \"" + code + "\"");
+    }
+    
+    public String genererRecu(String codeOptionnel) {
+        StringBuilder recu = new StringBuilder();
+        int totalBrut = totalBrut();
+        int totalNet = totalBrut;
+        
+        recu.append("===== REÇU KendiFood =====\n");
+        
+        for (int i = 0; i < taillePanier; i++) {
+            LignePanier ligne = panier[i];
+            recu.append(ligne.getArticle().getId())
+                .append(" x")
+                .append(ligne.getQuantite())
+                .append(" -> ")
+                .append(ligne.getSousTotal())
+                .append(" cts\n");
+        }
+        
+        recu.append("Total brut : ").append(totalBrut).append(" cts\n");
+        
+        if (codeOptionnel != null && !codeOptionnel.isEmpty()) {
+            try {
+                totalNet = appliquerCode(codeOptionnel, totalBrut);
+                recu.append("Code appliqué : ").append(codeOptionnel)
+                    .append(" (-").append(trouverPourcentage(codeOptionnel)).append("%)\n");
+            } catch (IllegalArgumentException e) {
+                recu.append("Code invalide : ").append(codeOptionnel).append("\n");
+            }
+        }
+        
+        recu.append("Total à payer : ").append(totalNet).append(" cts");
+        
+        return recu.toString();
+    }
+    
+    private int trouverPourcentage(String code) {
+        for (int i = 0; i < codesPromo.length; i++) {
+            if (codesPromo[i].equals(code)) {
+                return pourcentages[i];
+            }
+        }
+        return 0;
+    }
+    
+    // Phase 5 - Méthodes utilitaires pour les saisies
+    public static int saisirEntier(Scanner scanner, String message) {
+        while (true) {
+            System.out.print(message);
+            try {
+                return Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Quantité invalide (non numérique). Réessayez.");
+            }
+        }
+    }
+    
+    // Méthode principale pour tester
+    public static void main(String[] args) {
+        KendiFood kendiFood = new KendiFood();
+        Scanner scanner = new Scanner(System.in);
+        
+        System.out.println("=== KendiFood ===");
+        
+        boolean continuer = true;
+        while (continuer) {
+            System.out.println("\nOptions:");
+            System.out.println("1. Afficher le catalogue");
+            System.out.println("2. Ajouter au panier");
+            System.out.println("3. Supprimer du panier");
+            System.out.println("4. Afficher le panier");
+            System.out.println("5. Générer un reçu");
+            System.out.println("6. Quitter");
+            
+            int choix = saisirEntier(scanner, "Votre choix: ");
+            
+            switch (choix) {
+                case 1:
+                    kendiFood.afficherCatalogue();
+                    break;
+                    
+                case 2:
+                    System.out.print("ID de l'article: ");
+                    String idAjout = scanner.nextLine();
+                    int quantite = saisirEntier(scanner, "Quantité: ");
+                    kendiFood.ajouterAuPanier(idAjout, quantite);
+                    break;
+                    
+                case 3:
+                    System.out.print("ID de l'article à supprimer: ");
+                    String idSuppression = scanner.nextLine();
+                    kendiFood.supprimerDuPanier(idSuppression);
+                    break;
+                    
+                case 4:
+                    kendiFood.afficherPanier();
+                    break;
+                    
+                case 5:
+                    System.out.print("Code promo (laisser vide si aucun): ");
+                    String code = scanner.nextLine();
+                    String recu = kendiFood.genererRecu(code.isEmpty() ? null : code);
+                    System.out.println("\n" + recu);
+                    break;
+                    
+                case 6:
+                    continuer = false;
+                    break;
+                    
+                default:
+                    System.out.println("Choix invalide!");
+            }
+        }
+        
+        scanner.close();
+        System.out.println("Merci d'avoir utilisé KendiFood!");
+    }
+}
