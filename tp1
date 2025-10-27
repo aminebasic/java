@@ -1,0 +1,358 @@
+import java.util.Date;
+
+public class Commande implements Comparable<Commande> {
+    // Attributs
+    private int numCommande;
+    private Date dateCommande;
+    private String nomFournisseur;
+    
+    // Constructeur avec arguments
+    public Commande(int numCommande, Date dateCommande, String nomFournisseur) {
+        this.numCommande = numCommande;
+        this.dateCommande = dateCommande;
+        this.nomFournisseur = nomFournisseur;
+    }
+    
+    // Getters (accesseurs)
+    public int getNumCommande() {
+        return numCommande;
+    }
+    
+    public Date getDateCommande() {
+        return dateCommande;
+    }
+    
+    public String getNomFournisseur() {
+        return nomFournisseur;
+    }
+    
+    // Setters (mutateurs)
+    public void setNumCommande(int numCommande) {
+        this.numCommande = numCommande;
+    }
+    
+    public void setDateCommande(Date dateCommande) {
+        this.dateCommande = dateCommande;
+    }
+    
+    public void setNomFournisseur(String nomFournisseur) {
+        this.nomFournisseur = nomFournisseur;
+    }
+    
+    // Méthode toString()
+    @Override
+    public String toString() {
+        return "Commande [numCommande=" + numCommande + 
+               ", dateCommande=" + dateCommande + 
+               ", nomFournisseur=" + nomFournisseur + "]";
+    }
+    
+    // Méthode equals()
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Commande commande = (Commande) obj;
+        return numCommande == commande.numCommande;
+    }
+    
+    // Méthode compareTo() pour le tri par date
+    @Override
+    public int compareTo(Commande autreCommande) {
+        return this.dateCommande.compareTo(autreCommande.dateCommande);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Client {
+    // Attributs
+    private int codeClient;
+    private String nomClient;
+    private String adrClient;
+    private String telClient;
+    private List<Commande> listCommandes;
+    
+    // Constructeur d'initialisation
+    public Client(int codeClient, String nomClient, String adrClient) {
+        this.codeClient = codeClient;
+        this.nomClient = nomClient;
+        this.adrClient = adrClient;
+        this.telClient = ""; // Initialisé à vide
+        this.listCommandes = new ArrayList<>(); // Nouvelle liste
+    }
+    
+    // Getters
+    public int getCodeClient() {
+        return codeClient;
+    }
+    
+    public String getNomClient() {
+        return nomClient;
+    }
+    
+    public String getAdrClient() {
+        return adrClient;
+    }
+    
+    public String getTelClient() {
+        return telClient;
+    }
+    
+    public List<Commande> getListCommandes() {
+        return listCommandes;
+    }
+    
+    // Setters
+    public void setCodeClient(int codeClient) {
+        this.codeClient = codeClient;
+    }
+    
+    public void setNomClient(String nomClient) {
+        this.nomClient = nomClient;
+    }
+    
+    public void setAdrClient(String adrClient) {
+        this.adrClient = adrClient;
+    }
+    
+    public void setTelClient(String telClient) {
+        this.telClient = telClient;
+    }
+    
+    // Méthode pour enregistrer une commande
+    public void enregistrerCommande(Commande commande) {
+        listCommandes.add(commande);
+    }
+    
+    // Méthode pour supprimer une commande
+    public boolean supprimerCommande(int numCommande) {
+        for (int i = 0; i < listCommandes.size(); i++) {
+            if (listCommandes.get(i).getNumCommande() == numCommande) {
+                listCommandes.remove(i);
+                return true;
+            }
+        }
+        return false; // Commande non trouvée
+    }
+    
+    // Méthode toString()
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Client [codeClient=").append(codeClient)
+          .append(", nomClient=").append(nomClient)
+          .append(", adrClient=").append(adrClient)
+          .append(", telClient=").append(telClient)
+          .append("]\n");
+        
+        if (listCommandes.isEmpty()) {
+            sb.append("Aucune commande.\n");
+        } else {
+            sb.append("Commandes :\n");
+            for (Commande commande : listCommandes) {
+                sb.append("  - ").append(commande.toString()).append("\n");
+            }
+        }
+        return sb.toString();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+public class ClientFidel extends Client {
+    // Attributs supplémentaires
+    private String codeFidelite;
+    private float tauxReduction;
+    
+    // Constructeur d'initialisation
+    public ClientFidel(int codeClient, String nomClient, String adrClient, 
+                      String codeFidelite, float tauxReduction) {
+        super(codeClient, nomClient, adrClient); // Appel du constructeur parent
+        this.codeFidelite = codeFidelite;
+        this.tauxReduction = tauxReduction;
+    }
+    
+    // Getters
+    public String getCodeFidelite() {
+        return codeFidelite;
+    }
+    
+    public float getTauxReduction() {
+        return tauxReduction;
+    }
+    
+    // Setters
+    public void setCodeFidelite(String codeFidelite) {
+        this.codeFidelite = codeFidelite;
+    }
+    
+    public void setTauxReduction(float tauxReduction) {
+        this.tauxReduction = tauxReduction;
+    }
+    
+    // Méthode toString() redéfinie
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("ClientFidel [codeClient=").append(getCodeClient())
+          .append(", nomClient=").append(getNomClient())
+          .append(", adrClient=").append(getAdrClient())
+          .append(", telClient=").append(getTelClient())
+          .append(", codeFidelite=").append(codeFidelite)
+          .append(", tauxReduction=").append(tauxReduction)
+          .append("%]\n");
+        
+        if (getListCommandes().isEmpty()) {
+            sb.append("Aucune commande.\n");
+        } else {
+            sb.append("Commandes :\n");
+            for (Commande commande : getListCommandes()) {
+                sb.append("  - ").append(commande.toString()).append("\n");
+            }
+        }
+        return sb.toString();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+import java.util.*;
+import java.io.*;
+import java.text.SimpleDateFormat;
+
+public class TestProgramme {
+    public static void main(String[] args) {
+        try {
+            // Création de dates pour les commandes
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            Date date1 = sdf.parse("15/01/2024");
+            Date date2 = sdf.parse("10/01/2024");
+            Date date3 = sdf.parse("20/01/2024");
+            Date date4 = sdf.parse("05/01/2024");
+            
+            // 1. Instanciation de plusieurs objets Commande et Client
+            Commande cmd1 = new Commande(101, date1, "Fournisseur A");
+            Commande cmd2 = new Commande(102, date2, "Fournisseur B");
+            Commande cmd3 = new Commande(103, date3, "Fournisseur C");
+            Commande cmd4 = new Commande(104, date4, "Fournisseur A");
+            
+            Client client1 = new Client(1, "Mohamed Ali", "Casablanca");
+            client1.setTelClient("0612345678");
+            
+            ClientFidel client2 = new ClientFidel(2, "Fatima Zahra", "Rabat", 
+                                                 "FID123", 10.0f);
+            client2.setTelClient("0623456789");
+            
+            // 2. Ajout des commandes aux clients
+            client1.enregistrerCommande(cmd1);
+            client1.enregistrerCommande(cmd2);
+            client2.enregistrerCommande(cmd3);
+            client2.enregistrerCommande(cmd4);
+            
+            // 3. Utilisation d'une List pour stocker plusieurs clients
+            List<Client> listeClients = new ArrayList<>();
+            listeClients.add(client1);
+            listeClients.add(client2);
+            
+            // Tri des commandes d'un client avec Collections.sort()
+            System.out.println("=== Avant le tri des commandes ===");
+            System.out.println(client1);
+            
+            Collections.sort(client1.getListCommandes());
+            System.out.println("=== Après le tri des commandes par date ===");
+            System.out.println(client1);
+            
+            // 4. Utilisation d'un Set pour éviter les doublons
+            Set<Commande> setCommandes = new HashSet<>();
+            setCommandes.add(cmd1);
+            setCommandes.add(cmd2);
+            setCommandes.add(cmd1); // Doublon - ne sera pas ajouté
+            setCommandes.add(cmd3);
+            
+            System.out.println("=== Commandes dans le Set (sans doublons) ===");
+            for (Commande cmd : setCommandes) {
+                System.out.println(cmd);
+            }
+            
+            // 5. Utilisation d'une Map pour associer chaque client à son codeClient
+            Map<Integer, Client> mapClients = new HashMap<>();
+            for (Client client : listeClients) {
+                mapClients.put(client.getCodeClient(), client);
+            }
+            
+            System.out.println("=== Recherche d'un client par code (Map) ===");
+            Client clientTrouve = mapClients.get(1);
+            if (clientTrouve != null) {
+                System.out.println("Client trouvé: " + clientTrouve.getNomClient());
+            }
+            
+            // 6. Écriture des informations des clients dans un fichier texte
+            ecrireDansFichier(listeClients, "clients.txt");
+            
+            // 7. Lecture du fichier et affichage dans la console
+            System.out.println("=== Contenu du fichier clients.txt ===");
+            lireFichier("clients.txt");
+            
+            // 8. Test de la suppression d'une commande
+            System.out.println("=== Test suppression de commande ===");
+            boolean suppressionReussie = client1.supprimerCommande(101);
+            System.out.println("Suppression de la commande 101: " + (suppressionReussie ? "Réussie" : "Échec"));
+            System.out.println(client1);
+            
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    // Méthode pour écrire dans un fichier
+    public static void ecrireDansFichier(List<Client> clients, String nomFichier) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(nomFichier))) {
+            for (Client client : clients) {
+                writer.println(client.toString());
+                writer.println("---"); // Séparateur entre clients
+            }
+            System.out.println("Fichier " + nomFichier + " créé avec succès!");
+        } catch (IOException e) {
+            System.out.println("Erreur lors de l'écriture du fichier: " + e.getMessage());
+        }
+    }
+    
+    // Méthode pour lire un fichier
+    public static void lireFichier(String nomFichier) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(nomFichier))) {
+            String ligne;
+            while ((ligne = reader.readLine()) != null) {
+                System.out.println(ligne);
+            }
+        } catch (IOException e) {
+            System.out.println("Erreur lors de la lecture du fichier: " + e.getMessage());
+        }
+    }
+}
